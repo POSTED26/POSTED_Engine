@@ -27,7 +27,7 @@ bool Renderer::Initialize()
         std::string(reinterpret_cast<const char*>(version))
     );
 
-    // gloval config
+    // global config
     glEnable(GL_DEPTH_TEST);
 
 
@@ -136,7 +136,7 @@ bool Renderer::Initialize()
     shaderLibrary.Get("basic")->Bind();
     shaderLibrary.Get("basic")->setInt("texture1", 0);
     shaderLibrary.Get("basic")->setVec3("lightColor", lightColor);
-    shaderLibrary.Get("basic")->setVec3("objectColor", Vec3(0.9352f, 0.8490f, 0.0017f));
+    
 
     shaderLibrary.Get("light")->Bind();
     shaderLibrary.Get("light")->setVec3("lightColor", lightColor);
@@ -161,11 +161,28 @@ void Renderer::Render(const Camera& camera)
 	glClearColor(0.1,0.1,0.1,1.0);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    // Settings
+    if (settings.wireframe)
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    else
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+
+
+
     // move light
     float xPos = std::cos(glfwGetTime());
     float zPos = std::sin(glfwGetTime());
-    
-    Vec3 lightPos = Vec3(xPos, 0.8f, zPos);
+    Vec3 lightPos = Vec3();
+    if (settings.lightMotion)
+    {
+        lightPos = Vec3(xPos, 0.8f, zPos);
+    }
+    else
+    {
+        lightPos = settings.lightPos;
+    }
+   
 
     // drawing
     
@@ -175,13 +192,26 @@ void Renderer::Render(const Camera& camera)
     Mat4 proj = camera.GetProjectionMatrix(); //Mat4::Perspective(45.0f, 800.0f / 600.0f, 0.1f, 100.0f);
     Mat4 model = Mat4();
     model = model * Mat4::RotateY(1.5f);
+    /* doesnt work
+    Mat4 normalMat = Mat4();
+    if (!model.Inverse(normalMat))
+        Log::Error("Model is not inverable");
+    normalMat = normalMat.Identity();
+    */
 
     shaderLibrary.Get("basic")->setMat4("view", view);
     shaderLibrary.Get("basic")->setMat4("projection", proj);
     shaderLibrary.Get("basic")->setMat4("model", model);
+    //shaderLibrary.Get("basic")->setMat4("normalMat", normalMat);
     shaderLibrary.Get("basic")->setVec3("lightPos", lightPos);
     shaderLibrary.Get("basic")->setVec3("viewPos", camera.GetPosition());
-
+    shaderLibrary.Get("basic")->setFloat("ambientStrength", settings.ambientStrength);
+    shaderLibrary.Get("basic")->setFloat("specularStrength", settings.specularStrength);
+    shaderLibrary.Get("basic")->setInt("shininess", settings.shinyPower);
+    
+    // settings
+    shaderLibrary.Get("basic")->setBool("isLighting", settings.lightingEnabled);
+    shaderLibrary.Get("basic")->setVec3("objectColor", settings.objectColor);
 
     // texture
     texture.Activate(0);
@@ -210,4 +240,9 @@ void Renderer::Render(const Camera& camera)
     light.Bind();
     glDrawElements(GL_TRIANGLES, light.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
  
+}
+
+RendererSettings& Renderer::GetSettings()
+{
+    return settings;
 }

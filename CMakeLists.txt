@@ -60,7 +60,7 @@ target_sources(${PROJECT_NAME}
 		"Math/Mat4.cpp"
 		"Renderer/Camera.h"
 		"Renderer/Camera.cpp"
- "Renderer/Mesh.h" "Renderer/Mesh.cpp")
+ "Renderer/Mesh.h" "Renderer/Mesh.cpp" "EditorUI/EditorUI.h" "EditorUI/EditorUI.cpp" "Renderer/RendererSettings.h")
 
 target_link_libraries(${PROJECT_NAME}
 	PRIVATE
@@ -70,4 +70,18 @@ target_link_libraries(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME}
 	PRIVATE
 		external/GLAD/include
+)
+target_include_directories(${PROJECT_NAME}
+	PRIVATE
+    external/ImGui
+    external/ImGui/backends
+)
+target_sources(${PROJECT_NAME}
+	PRIVATE
+    external/ImGui/imgui.cpp
+    external/ImGui/imgui_draw.cpp
+    external/ImGui/imgui_widgets.cpp
+    external/ImGui/imgui_tables.cpp
+    external/ImGui/backends/imgui_impl_glfw.cpp
+    external/ImGui/backends/imgui_impl_opengl3.cpp
 )

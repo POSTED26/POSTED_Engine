@@ -7,6 +7,7 @@
 #include "Texture.h"
 #include "Camera.h"
 #include "Mesh.h"
+#include "RendererSettings.h"
 
 class Renderer
 {
@@ -19,11 +20,12 @@ private:
 	Texture	texture;
 	Mesh mesh;
 	Mesh light;
+	RendererSettings settings;
     unsigned int VAO, EBO;
 public:
 	bool Initialize();
 	void Shutdown();
 	void Render(const Camera& camera);
-
+	RendererSettings& GetSettings();
 
 };

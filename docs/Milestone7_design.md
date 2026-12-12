@@ -1,4 +1,4 @@
-# Milestone 5 design notes:
+# Milestone 7 design notes:
 Add a math library, Vec2 vex3, vec4 and mat4 and mat 3 maybe. Learn about the inner working of these to better understand the 
 projection, transaltion and scaling needed for 3D rendering.
 

@@ -10,7 +10,7 @@
 
 
 PostedEngine::PostedEngine() 
-	: window(800, 600, "POSTED Engine"), camera(45.0f, window.GetWidth() / window.GetHeight(), 0.1f, 100.0f)
+	: window(1600, 1200, "POSTED Engine"), camera(45.0f, window.GetWidth() / window.GetHeight(), 0.1f, 100.0f)
 {
 	//camera = Camera(45.0f, window.GetWidth() / window.GetHeight(), 0.1f, 100.0f);
 }
@@ -28,6 +28,8 @@ bool PostedEngine::Initialize()
 		return false;
 	}
 
+	// editor init
+	editorUI.Initialize(window.GetNativeWindow());
 
 	return true;
 }
@@ -45,6 +47,9 @@ void PostedEngine::Run()
 		window.PollEvents();
 		ProcessInput(deltaTime);
 		renderer.Render(camera);
+		editorUI.BeginFrame();
+		editorUI.Render(renderer.GetSettings());
+		editorUI.EndFrame();
 		window.SwapBuffers();
 	}
 
@@ -53,6 +58,7 @@ void PostedEngine::Run()
 void PostedEngine::Shutdown()
 {
 	Log::Info("Shutting down POSTED Engine");
+	editorUI.Shutdown();
 	renderer.Shutdown();
 	window.Shutdown();
 }

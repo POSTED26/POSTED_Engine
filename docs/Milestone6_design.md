@@ -1,4 +1,4 @@
-# Milestone 5 design notes:
+# Milestone 6 design notes:
 Geometry abstractions. Finishing up cleaning out the renderer class. Creating Vertex buffer, Index buffer, and vertex array classes.
 
 ## What problem are we solving:

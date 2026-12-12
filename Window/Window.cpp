@@ -2,6 +2,8 @@
 
 #include "Window.h"
 #include "../engine/Log.h"
+
+
 #include <iostream>
 
 #include <glad/gl.h>
@@ -100,6 +102,11 @@ void Window::SetResized(bool resize)
 
 void Window::FramebufferSizeCallback(GLFWwindow* window, int width, int height)
 {
+	Window* instance = static_cast<Window*>(glfwGetWindowUserPointer(window));
+
+	instance->width = width;
+	instance->height = height;
+
 	glViewport(0, 0, width, height);
 }
 

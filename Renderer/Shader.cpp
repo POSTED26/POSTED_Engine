@@ -138,6 +138,11 @@ void Shader::setInt(const std::string& name, int value) const
 	glUniform1i(glGetUniformLocation(programID, name.c_str()), value);
 }
 
+void Shader::setFloat(const std::string& name, float value) const
+{
+	glUniform1f(glGetUniformLocation(programID, name.c_str()), value);
+}
+
 void Shader::setVec2(const std::string& name, const Vec2& value) const
 {
 	glUniform2fv(glGetUniformLocation(programID, name.c_str()), 1, &value.x);
@@ -171,4 +176,9 @@ void Shader::setVec4(const std::string& name, float x, float y, float z, float w
 void Shader::setMat4(const std::string& name, const Mat4& mat) const
 {
 	glUniformMatrix4fv(glGetUniformLocation(programID, name.c_str()), 1, GL_FALSE, mat.ptr());
+}
+
+void Shader::setBool(const std::string& name, bool value) const
+{
+	glUniform1i(glGetUniformLocation(programID, name.c_str()), value);
 }

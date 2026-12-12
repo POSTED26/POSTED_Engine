@@ -1,4 +1,4 @@
-# Milestone 5 design notes:
+# Milestone 8 design notes:
 Add a Mesh class. This is just an absraction for loading vertex data into and displaying.
 Want to have an option to load Obj files, so I plan to use RapidObj for file parsing. 
 
