@@ -10,7 +10,7 @@
 
 
 PostedEngine::PostedEngine() 
-	: window(1600, 1200, "POSTED Engine"), camera(45.0f, window.GetWidth() / window.GetHeight(), 0.1f, 100.0f)
+	: window(1600, 1200, "POSTED Engine"), camera(45.0f, static_cast<float>(window.GetWidth()) / window.GetHeight(), 0.1f, 100.0f)
 {
 	//camera = Camera(45.0f, window.GetWidth() / window.GetHeight(), 0.1f, 100.0f);
 }
@@ -45,6 +45,11 @@ void PostedEngine::Run()
 		float deltaTime = (float)(currTime - prevTime);
 		prevTime = currTime;
 		window.PollEvents();
+		if (window.wasWindowResized())
+		{
+			float aspectRatio = static_cast<float>(window.GetWidth()) / window.GetHeight();
+			camera.SetAspectRatio(aspectRatio);
+		}
 		ProcessInput(deltaTime);
 		renderer.Render(camera);
 		editorUI.BeginFrame();

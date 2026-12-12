@@ -90,10 +90,7 @@ GLFWwindow* Window::GetNativeWindow() const
 	return window;
 }
 
-bool Window::WasResized()
-{
-	return wasResized;
-}
+
 
 void Window::SetResized(bool resize)
 {
@@ -103,11 +100,25 @@ void Window::SetResized(bool resize)
 void Window::FramebufferSizeCallback(GLFWwindow* window, int width, int height)
 {
 	Window* instance = static_cast<Window*>(glfwGetWindowUserPointer(window));
+	
+	instance->wasResized = true;
 
 	instance->width = width;
 	instance->height = height;
 
 	glViewport(0, 0, width, height);
+}
+
+bool Window::wasWindowResized()
+{
+	
+	if (wasResized)
+	{
+		wasResized = false;
+		Log::Info("Window resize: " + std::to_string(wasResized));
+		return true;
+	}
+	return false;
 }
 
 

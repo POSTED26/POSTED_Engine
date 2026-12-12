@@ -10,9 +10,10 @@ class Window
 private:
 	int width;
 	int height;
-	bool wasResized;
+	bool wasResized = false;
 	std::string title;
 	GLFWwindow* window;
+	
 public:
 	Window(int width, int height, const std::string& title);
 	bool Initialize();
@@ -24,8 +25,9 @@ public:
 	int GetHeight();
 	GLFWwindow* GetNativeWindow() const;
 
-	bool WasResized();
+	//bool WasResized();
 	void SetResized(bool resize);
 
 	static void FramebufferSizeCallback(GLFWwindow* window, int width, int height);
+	bool wasWindowResized();
 };

@@ -60,3 +60,10 @@ Vec3 Camera::GetPosition() const
 {
 	return position;
 }
+
+void Camera::SetAspectRatio(float newAspectRatio)
+{
+	Log::Info("old aspect ratio is: " + std::to_string(aspectRatio));
+	aspectRatio = newAspectRatio;
+	Log::Info("New aspect ratio is: " + std::to_string(aspectRatio));
+}
