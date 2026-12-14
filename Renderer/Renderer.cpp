@@ -32,7 +32,11 @@ bool Renderer::Initialize()
 
 
     // Init shader Library. Complies all shaders and loads to a map
-    shaderLibrary.Initialize();
+    if (!shaderLibrary.Initialize())
+    {
+        Log::Error("Failed to initialize Shader Library");
+        return false;
+    }
 	
     // layout creation
     layout.AddFloat(3); // pos
@@ -40,7 +44,10 @@ bool Renderer::Initialize()
     layout.AddFloat(3);
     //layout.AddFloat(2); // texture coords
     
-    
+    // materials
+    material.Initialize(settings.objectColor, settings.objectColor, Vec3(0.5f), settings.shinyPower);
+
+    pLight.Initialize(settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular, settings.lightPos);
 
 
     /*
@@ -203,11 +210,25 @@ void Renderer::Render(const Camera& camera)
     shaderLibrary.Get("basic")->setMat4("projection", proj);
     shaderLibrary.Get("basic")->setMat4("model", model);
     //shaderLibrary.Get("basic")->setMat4("normalMat", normalMat);
-    shaderLibrary.Get("basic")->setVec3("lightPos", lightPos);
+    //shaderLibrary.Get("basic")->setVec3("lightPos", lightPos);
     shaderLibrary.Get("basic")->setVec3("viewPos", camera.GetPosition());
-    shaderLibrary.Get("basic")->setFloat("ambientStrength", settings.ambientStrength);
-    shaderLibrary.Get("basic")->setFloat("specularStrength", settings.specularStrength);
-    shaderLibrary.Get("basic")->setInt("shininess", settings.shinyPower);
+
+    
+    material.ambient = settings.objectColor;
+    material.diffuse = settings.objectColor;
+    material.shininess = settings.shinyPower;
+
+    pLight.ambient = settings.lightAmbient;
+    pLight.diffuse = settings.lightDiffuse;
+    pLight.specular = settings.lightSpecular;
+    pLight.position = lightPos;
+
+    shaderLibrary.Get("basic")->setMaterial("material", material);
+    shaderLibrary.Get("basic")->setPointLight("pLight", pLight);
+
+    //shaderLibrary.Get("basic")->setFloat("ambientStrength", settings.ambientStrength);
+    //shaderLibrary.Get("basic")->setFloat("specularStrength", settings.specularStrength);
+    //shaderLibrary.Get("basic")->setInt("shininess", settings.shinyPower);
     
     // settings
     shaderLibrary.Get("basic")->setBool("isLighting", settings.lightingEnabled);

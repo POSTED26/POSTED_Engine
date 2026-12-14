@@ -8,6 +8,8 @@
 #include "Camera.h"
 #include "Mesh.h"
 #include "RendererSettings.h"
+#include "Material.h"
+#include "PointLight.h"
 
 class Renderer
 {
@@ -21,6 +23,8 @@ private:
 	Mesh mesh;
 	Mesh light;
 	RendererSettings settings;
+	Material material;
+	PointLight pLight;
     unsigned int VAO, EBO;
 public:
 	bool Initialize();

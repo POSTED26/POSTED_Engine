@@ -60,7 +60,7 @@ target_sources(${PROJECT_NAME}
 		"Math/Mat4.cpp"
 		"Renderer/Camera.h"
 		"Renderer/Camera.cpp"
- "Renderer/Mesh.h" "Renderer/Mesh.cpp" "EditorUI/EditorUI.h" "EditorUI/EditorUI.cpp" "Renderer/RendererSettings.h")
+ "Renderer/Mesh.h" "Renderer/Mesh.cpp" "EditorUI/EditorUI.h" "EditorUI/EditorUI.cpp" "Renderer/RendererSettings.h" "Renderer/Material.h" "Renderer/Material.cpp" "Renderer/PointLight.h" "Renderer/PointLight.cpp")
 
 target_link_libraries(${PROJECT_NAME}
 	PRIVATE

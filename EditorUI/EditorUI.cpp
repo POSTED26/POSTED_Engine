@@ -41,6 +41,9 @@ void EditorUI::Render(RendererSettings& settings)
     ImGui::Text("Lighting settings");
     ImGui::Checkbox("Light motion", &settings.lightMotion);
     ImGui::SliderFloat3("Light Position", &settings.lightPos.x, -5.0f, 5.0f);
+    ImGui::SliderFloat3("Light Ambient", &settings.lightAmbient.x, 0.0f, 1.0f);
+    ImGui::SliderFloat3("Light Diffuse", &settings.lightDiffuse.x, 0.0f, 1.0f);
+    ImGui::SliderFloat3("Light Specular", &settings.lightSpecular.x, 0.0f, 1.0f);
 
     static float value = 1.0f;
     ImGui::SliderFloat("Test Slider", &value, 0.0f, 10.0f);

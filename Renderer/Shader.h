@@ -4,6 +4,8 @@
 #include "../Math/Vec3.h"
 #include "../Math/Vec4.h"
 #include "../Math/Mat4.h"
+#include "Material.h"
+#include "PointLight.h"
 
 
 #include <string>
@@ -29,4 +31,6 @@ public:
 	void setVec4(const std::string& name, float x, float y, float z, float w) const;
 	void setMat4(const std::string& name, const Mat4& value) const;
 	void setBool(const std::string& name, bool value) const;
+	void setMaterial(const std::string& name, const Material& material) const;
+	void setPointLight(const std::string& name, const PointLight& pLight) const;
 };

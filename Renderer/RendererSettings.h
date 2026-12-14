@@ -14,4 +14,7 @@ struct RendererSettings
 	bool lightingEnabled = true;
 	bool lightMotion = true;
 	Vec3 lightPos = Vec3(2.0f, 2.0f, 0.0f);
+	Vec3 lightAmbient = Vec3(0.1f);
+	Vec3 lightDiffuse = Vec3(0.5f);
+	Vec3 lightSpecular = Vec3(1.0f);
 };
