@@ -115,7 +115,14 @@ bool Renderer::Initialize()
     // Mesh setup
     //mesh.Initialize(vertices, sizeof(vertices), indices, sizeof(indices), layout);
 
-    mesh.LoadObjFile("Resources/Meshs/hornet.obj");
+    //mesh.LoadObjFile("Resources/Meshs/hornet.obj");
+
+    if (!mdl_hornet.LoadObjFile("Resources/Meshs/sponza.obj"))
+    {
+        Log::Error("Failed to load hornet model!");
+    }
+    Log::Info("Hornet mesh count: " + std::to_string(mdl_hornet.meshes.size()));
+
 
     light.Initialize(vertices, sizeof(vertices), indices, sizeof(indices), layout);
 
@@ -157,7 +164,8 @@ void Renderer::Shutdown()
     //vao.Shutdown();
     //vertexBuffer.Shutdown();
     //indexBuffer.Shutdown();
-    mesh.Shutdown();
+   // mesh.Shutdown();
+    mdl_hornet.Shutdown();
     shaderLibrary.Shutdown();
 }
 
@@ -198,7 +206,7 @@ void Renderer::Render(const Camera& camera)
     Mat4 view = camera.GetViewMatrix();  //Mat4::LookAt(Vec3(0.0f, 0.0f, -3.0f), Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f, 1.0f, 0.0f));
     Mat4 proj = camera.GetProjectionMatrix(); //Mat4::Perspective(45.0f, 800.0f / 600.0f, 0.1f, 100.0f);
     Mat4 model = Mat4();
-    model = model * Mat4::RotateY(1.5f);
+    model = model * Mat4::Scale(0.01f); //Mat4::RotateY(1.5f);
     /* doesnt work
     Mat4 normalMat = Mat4();
     if (!model.Inverse(normalMat))
@@ -235,16 +243,36 @@ void Renderer::Render(const Camera& camera)
     shaderLibrary.Get("basic")->setVec3("objectColor", settings.objectColor);
 
     // texture
-    texture.Activate(0);
+    //texture.Activate(0);
 
+    for (int i = 0; i < mdl_hornet.meshes.size(); i++)
+    {
+        Mesh& subMesh = mdl_hornet.meshes[i];
+
+        if (settings.overrideMaterial)
+        {
+            material.ambient = settings.objectColor;
+            material.diffuse = settings.objectColor;
+            material.shininess = settings.shinyPower;
+            shaderLibrary.Get("basic")->setMaterial("material", material);
+        }
+        else
+        {
+            Material& mat = mdl_hornet.materials[subMesh.materialIndex];
+            shaderLibrary.Get("basic")->setMaterial("material", mat);
+        }
+
+        subMesh.Bind();
+        glDrawElements(GL_TRIANGLES, subMesh.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
+    }
 
     //vao.Bind();
-    mesh.Bind();
+    //mesh.Bind();
 
     //glDrawArrays(GL_TRIANGLES, 0, 3);
-    glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
+   // glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
 
-    // light
+    // light------------------------------------------------------------
     shaderLibrary.Get("light")->Bind();
 
     // light model view proj

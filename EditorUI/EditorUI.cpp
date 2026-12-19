@@ -30,6 +30,7 @@ void EditorUI::Render(RendererSettings& settings)
 
     ImGui::Text("Rendering settings");
     ImGui::Checkbox("Wireframe", &settings.wireframe);
+    ImGui::Checkbox("Override Material", &settings.overrideMaterial);
     ImGui::Checkbox("Lighting", &settings.lightingEnabled);
     ImGui::SliderFloat("Ambient", &settings.ambientStrength, 0.0f, 1.0f);
     ImGui::SliderFloat("Specular", &settings.specularStrength, 0.0f, 1.0f);

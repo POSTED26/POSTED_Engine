@@ -9,9 +9,10 @@ private:
 	unsigned char* data;
 	unsigned int texture;
 public:
-	void Load(const char* imgPath);
+	bool Load(const char* imgPath);
 	void Initilize();
-	void Bind();
-	void Activate(unsigned int texNum);
+	void Bind() const;
+	void Activate(unsigned int texNum) const;
+	void Shutdown();
 
 };

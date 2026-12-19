@@ -5,6 +5,7 @@ struct RendererSettings
 {
 	// rendering
 	bool wireframe = false;
+	bool overrideMaterial = false;
 	Vec3 objectColor = Vec3(0.9352f, 0.8490f, 0.0017f);
 	float ambientStrength = 0.1f;
 	float specularStrength = 0.5f;

@@ -10,6 +10,7 @@
 #include "RendererSettings.h"
 #include "Material.h"
 #include "PointLight.h"
+#include "Model.h"
 
 class Renderer
 {
@@ -21,6 +22,7 @@ private:
     ShaderLibrary shaderLibrary;
 	Texture	texture;
 	Mesh mesh;
+	Model mdl_hornet;
 	Mesh light;
 	RendererSettings settings;
 	Material material;

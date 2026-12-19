@@ -189,6 +189,12 @@ void Shader::setMaterial(const std::string& name, const Material& material) cons
 	setVec3(name + ".diffuse", material.diffuse);
 	setVec3(name + ".specular", material.specular);
 	setFloat(name + ".shininess", material.shininess);
+	setBool(name + ".hasDiffuseMap", material.hasDiffuseMap);
+	if (material.hasDiffuseMap)
+	{
+		material.diffuseMap.Activate(0);
+		setInt(name + ".diffuseMap", 0);
+	}
 }
 
 void Shader::setPointLight(const std::string& name, const PointLight& pLight) const

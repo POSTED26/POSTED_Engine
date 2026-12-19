@@ -13,6 +13,7 @@ private:
 	IndexBuffer ebo;
 	VertexLayout layout;
 public:
+	int materialIndex; // maybe 0 by default
 	void Initialize(const float* vertex, unsigned int vertexSize,
 		const unsigned int* index, unsigned int indexSize,
 		const VertexLayout& layout);

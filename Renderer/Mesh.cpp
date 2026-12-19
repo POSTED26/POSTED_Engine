@@ -88,6 +88,7 @@ void Mesh::LoadObjFile(const char* meshPath)
 	std::vector<int> idx;
 	std::vector<float> vertexArray;
 	std::map<VertexData, int> vertices;
+	int key = 0;
 	for (const auto& shape : result.shapes)
 	{
 		//num_tri += shape.mesh.num_face_vertices.size();
@@ -96,7 +97,7 @@ void Mesh::LoadObjFile(const char* meshPath)
 
 		//unsigned int idx[(int)num_index];
 		
-		int key = 0;
+		//int key = 0;
 		for (const auto& index : shape.mesh.indices)
 		{
 			// check if map is empty if it is then add in
