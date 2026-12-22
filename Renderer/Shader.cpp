@@ -195,6 +195,12 @@ void Shader::setMaterial(const std::string& name, const Material& material) cons
 		material.diffuseMap.Activate(0);
 		setInt(name + ".diffuseMap", 0);
 	}
+	setBool(name + ".hasNormalMap", material.hasNormalMap);
+	if (material.hasNormalMap)
+	{
+		material.normalMap.Activate(1);
+		setInt(name + ".normalMap", 1);
+	}
 }
 
 void Shader::setPointLight(const std::string& name, const PointLight& pLight) const

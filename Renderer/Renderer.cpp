@@ -260,6 +260,8 @@ void Renderer::Render(const Camera& camera)
         {
             Material& mat = mdl_hornet.materials[subMesh.materialIndex];
             shaderLibrary.Get("basic")->setMaterial("material", mat);
+            shaderLibrary.Get("basic")->setBool("material.hasDiffuseMap", settings.diffuseMap);
+            shaderLibrary.Get("basic")->setBool("material.hasNormalMap", settings.normalMap);
         }
 
         subMesh.Bind();

@@ -75,6 +75,13 @@ bool Model::LoadObjFile(const char* modelPath)
             m.LoadDiffuseTexture(texPath.string());
         }
 
+        // normal map
+        if (!mat.bump_texname.empty())
+        {
+            std::filesystem::path norPath = baseDir / mat.bump_texname;
+            m.LoadNormalTexture(norPath.string());
+        }
+
         m.Initialize(ambient, diffuse, specular, shininess);
         materials.push_back(m);
     }
@@ -145,6 +152,12 @@ bool Model::LoadObjFile(const char* modelPath)
                         builder.vertexArray.push_back(0.0f);
                     }
 
+                    // Tangent placeholders (3 floats: indices 8, 9, 10)
+                    builder.vertexArray.push_back(0.0f);
+                    builder.vertexArray.push_back(0.0f);
+                    builder.vertexArray.push_back(0.0f);
+
+
                     builder.key++;
                 }
             }
@@ -157,10 +170,81 @@ bool Model::LoadObjFile(const char* modelPath)
 
     for (auto& [matId, builder] : builders)
     {
+        // Tangent calcs
+
+        const int stride = 11; // pos(3) + tex(2) + normal(3) + tangent(3)
+
+        // 1. Accumulate triangle tangents across shared vertices
+        for (size_t i = 0; i < builder.idx.size(); i += 3)
+        {
+            unsigned int i0 = builder.idx[i + 0];
+            unsigned int i1 = builder.idx[i + 1];
+            unsigned int i2 = builder.idx[i + 2];
+
+            // Positions
+            Vec3 p0(builder.vertexArray[i0 * stride + 0], builder.vertexArray[i0 * stride + 1], builder.vertexArray[i0 * stride + 2]);
+            Vec3 p1(builder.vertexArray[i1 * stride + 0], builder.vertexArray[i1 * stride + 1], builder.vertexArray[i1 * stride + 2]);
+            Vec3 p2(builder.vertexArray[i2 * stride + 0], builder.vertexArray[i2 * stride + 1], builder.vertexArray[i2 * stride + 2]);
+
+            // UVs
+            float u0 = builder.vertexArray[i0 * stride + 3], v0 = builder.vertexArray[i0 * stride + 4];
+            float u1 = builder.vertexArray[i1 * stride + 3], v1 = builder.vertexArray[i1 * stride + 4];
+            float u2 = builder.vertexArray[i2 * stride + 3], v2 = builder.vertexArray[i2 * stride + 4];
+
+            // Temporary edge and UV delta variables (discarded after this triangle)
+            Vec3 edge1 = p1 - p0;
+            Vec3 edge2 = p2 - p0;
+            float du1 = u1 - u0;
+            float dv1 = v1 - v0;
+            float du2 = u2 - u0;
+            float dv2 = v2 - v0;
+
+            float denom = (du1 * dv2 - du2 * dv1);
+            float f = (std::abs(denom) > 1e-6f) ? (1.0f / denom) : 0.0f;
+
+            Vec3 tangent;
+            tangent.x = f * (dv2 * edge1.x - dv1 * edge2.x);
+            tangent.y = f * (dv2 * edge1.y - dv1 * edge2.y);
+            tangent.z = f * (dv2 * edge1.z - dv1 * edge2.z);
+
+            // Accumulate onto all 3 vertices of this triangle
+            for (unsigned int vertIdx : { i0, i1, i2 })
+            {
+                builder.vertexArray[vertIdx * stride + 8] += tangent.x;
+                builder.vertexArray[vertIdx * stride + 9] += tangent.y;
+                builder.vertexArray[vertIdx * stride + 10] += tangent.z;
+            }
+        }
+
+        // 2. Normalize every vertex's accumulated tangent
+        for (size_t v = 0; v < builder.vertexArray.size(); v += stride)
+        {
+            Vec3 t(builder.vertexArray[v + 8], builder.vertexArray[v + 9], builder.vertexArray[v + 10]);
+            float len = std::sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
+            if (len > 1e-6f)
+            {
+                builder.vertexArray[v + 8] = t.x / len;
+                builder.vertexArray[v + 9] = t.y / len;
+                builder.vertexArray[v + 10] = t.z / len;
+            }
+            else
+            {
+                // Fallback tangent if UVs were missing or degenerate
+                builder.vertexArray[v + 8] = 1.0f;
+                builder.vertexArray[v + 9] = 0.0f;
+                builder.vertexArray[v + 10] = 0.0f;
+            }
+        }
+
+
+
+
+
         VertexLayout layout;
         layout.AddFloat(3); // pos
         layout.AddFloat(2); // tex
         layout.AddFloat(3); // normal
+        layout.AddFloat(3); // tangent
 
         meshes[meshIdx].materialIndex = matId;
         meshes[meshIdx].Initialize(

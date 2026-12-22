@@ -13,11 +13,21 @@ void Material::Initialize(Vec3 ambient, Vec3 diffuse, Vec3 specular, float shini
 void Material::LoadDiffuseTexture(const std::string& imgPath)
 {
 	diffuseMap.Initilize();
-	if (diffuseMap.Load(imgPath.c_str()));
+	if (diffuseMap.Load(imgPath.c_str()))
 	{
 		hasDiffuseMap = true;
 	}
 }
+
+void Material::LoadNormalTexture(const std::string& imgPath)
+{
+	normalMap.Initilize();
+	if (normalMap.Load(imgPath.c_str()))
+	{
+		hasNormalMap = true;
+	}
+}
+
 
 void Material::Shutdown()
 {

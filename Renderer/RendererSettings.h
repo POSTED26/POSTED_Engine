@@ -10,6 +10,8 @@ struct RendererSettings
 	float ambientStrength = 0.1f;
 	float specularStrength = 0.5f;
 	int shinyPower = 256;
+	bool diffuseMap = false;
+	bool normalMap = false;
 
 	// lighting
 	bool lightingEnabled = true;

@@ -9,6 +9,8 @@ struct Material
    float shininess;
    bool hasDiffuseMap;
    sampler2D diffuseMap;
+   bool hasNormalMap;
+   sampler2D normalMap;
 };
 
 struct PointLight
@@ -24,6 +26,7 @@ in vec2 TexCoord;
 in vec3 normal;
 //in vec3 lightPos;
 in vec3 fragPos;
+in mat3 tbn;
 
 out vec4 FragColor;
 
@@ -44,6 +47,13 @@ void main()
    if(isLighting)
    {
       vec3 norm = normalize(normal);
+      if(material.hasNormalMap)
+      {
+         vec3 normMap = texture(material.normalMap, TexCoord).rgb;
+         normMap = normMap * 2.0 - 1.0; // 0-1 -> -1-1
+         //normMap.y = -normMap.y;
+         norm = normalize(tbn * normMap);
+      }
       vec3 lightDir = normalize(pLight.position - fragPos);
       float diff = max(dot(norm, lightDir), 0.0f);
 
