@@ -210,3 +210,12 @@ void Shader::setPointLight(const std::string& name, const PointLight& pLight) co
 	setVec3(name + ".specular", pLight.specular);
 	setVec3(name + ".position", pLight.position);
 }
+
+void Shader::setDirectionLight(const std::string& name, const DirectionalLight& dLight) const
+{
+	setVec3(name + ".direction", dLight.direction);
+	setVec3(name + ".ambient", dLight.ambient);
+	setVec3(name + ".diffuse", dLight.diffuse);
+	setVec3(name + ".specular", dLight.specular);
+	
+}

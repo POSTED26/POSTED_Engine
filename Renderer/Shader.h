@@ -6,6 +6,7 @@
 #include "../Math/Mat4.h"
 #include "Material.h"
 #include "PointLight.h"
+#include "DirectionalLight.h"
 
 
 #include <string>
@@ -33,4 +34,5 @@ public:
 	void setBool(const std::string& name, bool value) const;
 	void setMaterial(const std::string& name, const Material& material) const;
 	void setPointLight(const std::string& name, const PointLight& pLight) const;
+	void setDirectionLight(const std::string& name, const DirectionalLight& dLight) const;
 };

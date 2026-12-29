@@ -38,10 +38,25 @@ void EditorUI::Render(RendererSettings& settings)
 
     ImGui::ColorEdit3("ObjectColor", &settings.objectColor.x);
     
+    ImGui::Separator();
+
     // LIGHTING
     ImGui::Text("Lighting settings");
     ImGui::Checkbox("Light motion", &settings.lightMotion);
-    ImGui::SliderFloat3("Light Position", &settings.lightPos.x, -20.0f, 20.0f);
+
+    ImGui::Text("Light type");
+    ImGui::RadioButton("Directional", &settings.lightType, 0); ImGui::SameLine();
+    ImGui::RadioButton("Point", &settings.lightType, 1); 
+
+    if (settings.lightType == 0)
+    {
+        ImGui::SliderFloat3("Light Dir", &settings.dLightDir.x, -10.0f, 10.0f);
+    }
+    if (settings.lightType == 1)
+    {
+        ImGui::SliderFloat3("Light Position", &settings.lightPos.x, -20.0f, 20.0f);
+    }
+    
     ImGui::SliderFloat3("Light Ambient", &settings.lightAmbient.x, 0.0f, 1.0f);
     ImGui::SliderFloat3("Light Diffuse", &settings.lightDiffuse.x, 0.0f, 1.0f);
     ImGui::SliderFloat3("Light Specular", &settings.lightSpecular.x, 0.0f, 1.0f);

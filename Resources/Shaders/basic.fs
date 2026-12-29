@@ -21,6 +21,14 @@ struct PointLight
    vec3 position;
 };
 
+struct DirectionLight
+{
+   vec3 direction;
+   vec3 ambient;
+   vec3 diffuse;
+   vec3 specular;
+};
+
 //in vec3 ourColor;
 in vec2 TexCoord;
 in vec3 normal;
@@ -41,9 +49,15 @@ uniform float specularStrength;
 uniform int shininess;
 uniform Material material;
 uniform PointLight pLight;
-
+uniform DirectionLight dLight;
+uniform int lightType;
 void main()
 {
+
+
+   
+
+
    if(isLighting)
    {
       vec3 norm = normalize(normal);
@@ -54,34 +68,66 @@ void main()
          //normMap.y = -normMap.y;
          norm = normalize(tbn * normMap);
       }
-      vec3 lightDir = normalize(pLight.position - fragPos);
+      vec3 lightDir;
+      if(lightType == 0)
+      {
+         lightDir = normalize(-dLight.direction);
+      }
+      else if(lightType == 1)
+      {
+         lightDir = normalize(pLight.position - fragPos);
+      }
       float diff = max(dot(norm, lightDir), 0.0f);
 
       vec3 ambient;
       vec3 diffuse;
+      vec3 specular;
 
       if (material.hasDiffuseMap)
       {
          vec3 texColor = texture(material.diffuseMap, TexCoord).rgb;
-         ambient = pLight.ambient * texColor;
-         diffuse = pLight.diffuse * (diff * texColor);
+         if(lightType == 0)
+         {
+            ambient = dLight.ambient * texColor;
+            diffuse = dLight.diffuse * (diff * texColor);
+         }
+         else if(lightType == 1)
+         {
+            ambient = pLight.ambient * texColor;
+            diffuse = pLight.diffuse * (diff * texColor);
+         }
+         
       }
       else
       {
-         ambient = pLight.ambient * material.ambient;
-         diffuse = pLight.diffuse * (diff * material.diffuse);
+         if(lightType == 0)
+         {
+            ambient = dLight.ambient * material.ambient;
+            diffuse = dLight.diffuse * (diff * material.diffuse);
+         }
+         else if(lightType == 1)
+         {
+            ambient = pLight.ambient * material.ambient;
+            diffuse = pLight.diffuse * (diff * material.diffuse);
+         }
+         
       }
 
       vec3 viewDir = normalize(viewPos - fragPos);
       vec3 reflectDir = reflect(-lightDir, norm);
       float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
-      vec3 specular = pLight.specular * (spec * material.specular);
+      if(lightType == 0)
+         specular = dLight.specular * (spec * material.specular);
+      else if(lightType ==1)
+         specular = pLight.specular * (spec * material.specular);
 
       vec3 result = (ambient + diffuse + specular);
       FragColor = vec4(result, 1.0f);
    }
    else
    {
+      if(lightType == 0)
+         FragColor = vec4(dLight.ambient, 1.0);
       FragColor = vec4(material.ambient, 1.0f);
    }
 }

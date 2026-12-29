@@ -20,4 +20,6 @@ struct RendererSettings
 	Vec3 lightAmbient = Vec3(0.1f);
 	Vec3 lightDiffuse = Vec3(0.5f);
 	Vec3 lightSpecular = Vec3(1.0f);
+	Vec3 dLightDir = Vec3(0.0f, -1.0f, 0.0f);
+	int lightType = 0;
 };

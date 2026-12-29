@@ -48,6 +48,9 @@ bool Renderer::Initialize()
     material.Initialize(settings.objectColor, settings.objectColor, Vec3(0.5f), settings.shinyPower);
 
     pLight.Initialize(settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular, settings.lightPos);
+    dLight.Initialize(settings.dLightDir, settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular);
+
+
 
 
     /*
@@ -231,8 +234,22 @@ void Renderer::Render(const Camera& camera)
     pLight.specular = settings.lightSpecular;
     pLight.position = lightPos;
 
+    dLight.direction = settings.dLightDir;
+    dLight.ambient = settings.lightAmbient;
+    dLight.diffuse = settings.lightDiffuse;
+    dLight.specular = settings.lightSpecular;
+
+    if (settings.lightType == 0)
+    {
+        shaderLibrary.Get("basic")->setDirectionLight("dLight", dLight);
+    }
+    else if (settings.lightType == 1)
+    {
+        shaderLibrary.Get("basic")->setPointLight("pLight", pLight);
+    }
+
     shaderLibrary.Get("basic")->setMaterial("material", material);
-    shaderLibrary.Get("basic")->setPointLight("pLight", pLight);
+    shaderLibrary.Get("basic")->setInt("lightType", settings.lightType);
 
     //shaderLibrary.Get("basic")->setFloat("ambientStrength", settings.ambientStrength);
     //shaderLibrary.Get("basic")->setFloat("specularStrength", settings.specularStrength);
@@ -283,14 +300,17 @@ void Renderer::Render(const Camera& camera)
     shaderLibrary.Get("light")->setMat4("view", view);
     shaderLibrary.Get("light")->setMat4("projection", proj);
     shaderLibrary.Get("light")->setMat4("model", lightModel);
+    
 
     
 
  
+    if (settings.lightType == 1)
+    {
+        light.Bind();
+        glDrawElements(GL_TRIANGLES, light.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
+    }
 
-    light.Bind();
-    glDrawElements(GL_TRIANGLES, light.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
- 
 }
 
 RendererSettings& Renderer::GetSettings()
