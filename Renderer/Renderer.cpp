@@ -49,7 +49,8 @@ bool Renderer::Initialize()
 
     pLight.Initialize(settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular, settings.lightPos);
     dLight.Initialize(settings.dLightDir, settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular);
-
+    sLight.Initialize(settings.lightPos, settings.dLightDir, settings.lightAmbient, settings.lightDiffuse,
+                        settings.lightSpecular, settings.sLightCutOff, settings.sLightCutOffOuter);
 
 
 
@@ -239,6 +240,14 @@ void Renderer::Render(const Camera& camera)
     dLight.diffuse = settings.lightDiffuse;
     dLight.specular = settings.lightSpecular;
 
+    sLight.position = lightPos;
+    sLight.direction = settings.dLightDir;
+    sLight.ambient = settings.lightAmbient;
+    sLight.diffuse = settings.lightDiffuse;
+    sLight.specular = settings.lightSpecular;
+    sLight.cutOff = settings.sLightCutOff;
+    sLight.cutOffOuter = settings.sLightCutOffOuter;
+
     if (settings.lightType == 0)
     {
         shaderLibrary.Get("basic")->setDirectionLight("dLight", dLight);
@@ -247,6 +256,8 @@ void Renderer::Render(const Camera& camera)
     {
         shaderLibrary.Get("basic")->setPointLight("pLight", pLight);
     }
+    else
+        shaderLibrary.Get("basic")->setSpotLight("sLight", sLight);
 
     shaderLibrary.Get("basic")->setMaterial("material", material);
     shaderLibrary.Get("basic")->setInt("lightType", settings.lightType);
@@ -305,7 +316,7 @@ void Renderer::Render(const Camera& camera)
     
 
  
-    if (settings.lightType == 1)
+    if (settings.lightType == 1 || settings.lightType == 2)
     {
         light.Bind();
         glDrawElements(GL_TRIANGLES, light.GetIndexCount(), GL_UNSIGNED_INT, nullptr);

@@ -68,7 +68,7 @@ target_sources(${PROJECT_NAME}
 		"Renderer/Material.h" 
 		"Renderer/Material.cpp" 
 		"Renderer/PointLight.h" 
-		"Renderer/PointLight.cpp" "Renderer/Model.h" "Renderer/Model.cpp" "Renderer/DirectionalLight.h" "Renderer/DirectionalLight.cpp")
+		"Renderer/PointLight.cpp" "Renderer/Model.h" "Renderer/Model.cpp" "Renderer/DirectionalLight.h" "Renderer/DirectionalLight.cpp" "Renderer/SpotLight.h" "Renderer/SpotLight.cpp")
 
 target_link_libraries(${PROJECT_NAME}
 	PRIVATE

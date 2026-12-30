@@ -12,6 +12,7 @@
 #include "PointLight.h"
 #include "Model.h"
 #include "DirectionalLight.h"
+#include "SpotLight.h"
 
 class Renderer
 {
@@ -29,6 +30,7 @@ private:
 	Material material;
 	PointLight pLight;
 	DirectionalLight dLight;
+	SpotLight sLight;
     unsigned int VAO, EBO;
 public:
 	bool Initialize();

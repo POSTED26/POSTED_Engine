@@ -19,6 +19,9 @@ struct PointLight
    vec3 diffuse;
    vec3 specular;
    vec3 position;
+   float constant;
+   float linear;
+   float quadratic;
 };
 
 struct DirectionLight
@@ -27,6 +30,20 @@ struct DirectionLight
    vec3 ambient;
    vec3 diffuse;
    vec3 specular;
+};
+
+struct SpotLight
+{
+   vec3 position;
+   vec3 direction;
+   vec3 ambient;
+   vec3 diffuse;
+   vec3 specular;
+   float cutOff;
+   float cutOffOuter;
+   float constant;
+   float linear;
+   float quadratic;
 };
 
 //in vec3 ourColor;
@@ -50,13 +67,10 @@ uniform int shininess;
 uniform Material material;
 uniform PointLight pLight;
 uniform DirectionLight dLight;
+uniform SpotLight sLight;
 uniform int lightType;
 void main()
 {
-
-
-   
-
 
    if(isLighting)
    {
@@ -77,6 +91,10 @@ void main()
       {
          lightDir = normalize(pLight.position - fragPos);
       }
+      else
+      {
+         lightDir = normalize(sLight.position - fragPos);
+      }
       float diff = max(dot(norm, lightDir), 0.0f);
 
       vec3 ambient;
@@ -96,6 +114,11 @@ void main()
             ambient = pLight.ambient * texColor;
             diffuse = pLight.diffuse * (diff * texColor);
          }
+         else
+         {
+            ambient = sLight.ambient * texColor;
+            diffuse = sLight.diffuse * (diff * texColor);
+         }
          
       }
       else
@@ -110,6 +133,11 @@ void main()
             ambient = pLight.ambient * material.ambient;
             diffuse = pLight.diffuse * (diff * material.diffuse);
          }
+         else
+         {
+            ambient = sLight.ambient * material.ambient;
+            diffuse = sLight.diffuse * (diff * material.diffuse);
+         }
          
       }
 
@@ -119,8 +147,29 @@ void main()
       if(lightType == 0)
          specular = dLight.specular * (spec * material.specular);
       else if(lightType ==1)
+      {
          specular = pLight.specular * (spec * material.specular);
-
+         float distance = length(pLight.position - fragPos);
+         float atten = 1.0 / (pLight.constant + pLight.linear * distance + pLight.quadratic * (distance * distance));
+         ambient *= atten;
+         diffuse *= atten;
+         specular *= atten;
+      }
+      else
+      {
+         specular = sLight.specular * (spec * material.specular);
+         // SpotLight
+         float theta = dot(lightDir, normalize(-sLight.direction));
+         float epsilon = (sLight.cutOff - sLight.cutOffOuter);
+         float intensity = clamp((theta - sLight.cutOffOuter) / epsilon, 0.0, 1.0);
+         diffuse *= intensity;
+         specular *= intensity;
+         float distance = length(sLight.position - fragPos);
+         float atten = 1.0 / (sLight.constant + sLight.linear * distance + sLight.quadratic * (distance * distance));
+         ambient *= atten;
+         diffuse *= atten;
+         specular *= atten;
+      }
       vec3 result = (ambient + diffuse + specular);
       FragColor = vec4(result, 1.0f);
    }

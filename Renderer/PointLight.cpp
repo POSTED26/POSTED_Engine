@@ -6,4 +6,7 @@ void PointLight::Initialize(Vec3 ambient, Vec3 diffuse, Vec3 specular, Vec3 posi
 	this->diffuse = diffuse;
 	this->specular = specular;
 	this->position = position;
+	constant = 1.0f;
+	linear = 0.09f;
+	quadratic = 0.032f;
 }

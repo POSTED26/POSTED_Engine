@@ -7,6 +7,7 @@
 #include "Material.h"
 #include "PointLight.h"
 #include "DirectionalLight.h"
+#include "SpotLight.h"
 
 
 #include <string>
@@ -35,4 +36,5 @@ public:
 	void setMaterial(const std::string& name, const Material& material) const;
 	void setPointLight(const std::string& name, const PointLight& pLight) const;
 	void setDirectionLight(const std::string& name, const DirectionalLight& dLight) const;
+	void setSpotLight(const std::string& name, const SpotLight& sLight) const;
 };

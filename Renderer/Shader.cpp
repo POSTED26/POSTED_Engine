@@ -209,6 +209,10 @@ void Shader::setPointLight(const std::string& name, const PointLight& pLight) co
 	setVec3(name + ".diffuse", pLight.diffuse);
 	setVec3(name + ".specular", pLight.specular);
 	setVec3(name + ".position", pLight.position);
+	setFloat(name + ".constant", pLight.constant);
+	setFloat(name + ".linear", pLight.linear);
+	setFloat(name + ".quadratic", pLight.quadratic);
+
 }
 
 void Shader::setDirectionLight(const std::string& name, const DirectionalLight& dLight) const
@@ -218,4 +222,18 @@ void Shader::setDirectionLight(const std::string& name, const DirectionalLight& 
 	setVec3(name + ".diffuse", dLight.diffuse);
 	setVec3(name + ".specular", dLight.specular);
 	
+}
+
+void Shader::setSpotLight(const std::string& name, const SpotLight& sLight) const
+{
+	setVec3(name + ".position", sLight.position);
+	setVec3(name + ".direction", sLight.direction);
+	setVec3(name + ".ambient", sLight.ambient);
+	setVec3(name + ".diffuse", sLight.diffuse);
+	setVec3(name + ".specular", sLight.specular);
+	setFloat(name + ".cutOff", std::cos(sLight.cutOff));
+	setFloat(name + ".cutOffOuter", std::cos(sLight.cutOffOuter));
+	setFloat(name + ".constant", sLight.constant);
+	setFloat(name + ".linear", sLight.linear);
+	setFloat(name + ".quadratic", sLight.quadratic);
 }
