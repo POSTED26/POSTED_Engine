@@ -96,9 +96,11 @@ vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
    vec3 specular;
    if(material.hasDiffuseMap)
    {
-     vec3 texColor = texture(material.diffuseMap, TexCoord).rgb;
-     ambient = light.ambient * texColor;
-     diffuse = light.diffuse * (diff * texColor);
+     vec4 texColor = texture(material.diffuseMap, TexCoord).rgba;
+     if(texColor.a < 0.5)
+         discard;
+     ambient = light.ambient * texColor.rgb;
+     diffuse = light.diffuse * (diff * texColor.rgb);
    }
    else
    {
@@ -132,9 +134,11 @@ vec3 CalcDirLight(DirectionLight light, vec3 normal, vec3 viewDir)
     vec3 specular;
     if(material.hasDiffuseMap)
     {
-      vec3 texColor = texture(material.diffuseMap, TexCoord).rgb;
-      ambient = light.ambient * texColor;
-      diffuse = light.diffuse * (diff * texColor);
+      vec4 texColor = texture(material.diffuseMap, TexCoord).rgba;
+      if(texColor.a < 0.5)
+          discard;
+      ambient = light.ambient * texColor.rgb;
+      diffuse = light.diffuse * (diff * texColor.rgb);
     }
     else
     {
@@ -160,9 +164,11 @@ vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
     vec3 specular;
     if(material.hasDiffuseMap)
     {
-      vec3 texColor = texture(material.diffuseMap, TexCoord).rgb;
-      ambient = light.ambient * texColor;
-      diffuse = light.diffuse * (diff * texColor);
+      vec4 texColor = texture(material.diffuseMap, TexCoord).rgba;
+      if(texColor.a < 0.5)
+          discard;
+      ambient = light.ambient * texColor.rgb;
+      diffuse = light.diffuse * (diff * texColor.rgb);
     }
     else
     {
