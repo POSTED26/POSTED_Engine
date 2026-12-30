@@ -47,9 +47,22 @@ bool Renderer::Initialize()
     // materials
     material.Initialize(settings.objectColor, settings.objectColor, Vec3(0.5f), settings.shinyPower);
 
-    pLight.Initialize(settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular, settings.lightPos);
+    Vec3 pLPos[4] = { settings.lightPos, settings.lightPos2, settings.lightPos3, settings.lightPos4 };
+
+    for (int i = 0; i < settings.numOfPointLights; i++)
+    {
+        pointLights[i].Initialize(settings.lightAmbient,
+                                    settings.lightDiffuse,
+                                    settings.lightSpecular,
+                                    pLPos[i]);
+    }
+
+    //pLight.Initialize(settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular, settings.lightPos);
+    //pLight2.Initialize(settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular, settings.lightPos2);
+    //pLight3.Initialize(settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular, settings.lightPos3);
+    //pLight4.Initialize(settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular, settings.lightPos4);
     dLight.Initialize(settings.dLightDir, settings.lightAmbient, settings.lightDiffuse, settings.lightSpecular);
-    sLight.Initialize(settings.lightPos, settings.dLightDir, settings.lightAmbient, settings.lightDiffuse,
+    sLight.Initialize(settings.sLightPos, settings.sLightDir, settings.lightAmbient, settings.lightDiffuse,
                         settings.lightSpecular, settings.sLightCutOff, settings.sLightCutOffOuter);
 
 
@@ -202,6 +215,7 @@ void Renderer::Render(const Camera& camera)
         lightPos = settings.lightPos;
     }
    
+    settings.cameraPos = camera.GetPosition();
 
     // drawing
     
@@ -218,6 +232,8 @@ void Renderer::Render(const Camera& camera)
     normalMat = normalMat.Identity();
     */
 
+    
+
     shaderLibrary.Get("basic")->setMat4("view", view);
     shaderLibrary.Get("basic")->setMat4("projection", proj);
     shaderLibrary.Get("basic")->setMat4("model", model);
@@ -230,35 +246,61 @@ void Renderer::Render(const Camera& camera)
     material.diffuse = settings.objectColor;
     material.shininess = settings.shinyPower;
 
-    pLight.ambient = settings.lightAmbient;
+    /*pLight.ambient = settings.lightAmbient;
     pLight.diffuse = settings.lightDiffuse;
     pLight.specular = settings.lightSpecular;
-    pLight.position = lightPos;
+    pLight.position = settings.lightPos;
+
+    pLight2.ambient = settings.lightAmbient;
+    pLight2.diffuse = settings.lightDiffuse;
+    pLight2.specular = settings.lightSpecular;
+    pLight2.position = settings.lightPos2;
+
+    pLight3.ambient = settings.lightAmbient;
+    pLight3.diffuse = settings.lightDiffuse;
+    pLight3.specular = settings.lightSpecular;
+    pLight3.position = settings.lightPos3;
+
+    pLight4.ambient = settings.lightAmbient;
+    pLight4.diffuse = settings.lightDiffuse;
+    pLight4.specular = settings.lightSpecular;
+    pLight4.position = settings.lightPos4;*/
 
     dLight.direction = settings.dLightDir;
     dLight.ambient = settings.lightAmbient;
     dLight.diffuse = settings.lightDiffuse;
     dLight.specular = settings.lightSpecular;
 
-    sLight.position = lightPos;
-    sLight.direction = settings.dLightDir;
+    sLight.position = settings.sLightPos;
+    sLight.direction = settings.sLightDir;
     sLight.ambient = settings.lightAmbient;
     sLight.diffuse = settings.lightDiffuse;
     sLight.specular = settings.lightSpecular;
     sLight.cutOff = settings.sLightCutOff;
     sLight.cutOffOuter = settings.sLightCutOffOuter;
 
-    if (settings.lightType == 0)
+    Vec3 pLPos[4] = { settings.lightPos, settings.lightPos2, settings.lightPos3, settings.lightPos4 };
+
+    if (settings.dirLightEnabled)
     {
         shaderLibrary.Get("basic")->setDirectionLight("dLight", dLight);
     }
-    else if (settings.lightType == 1)
+    if (settings.pointLightEnabled)
     {
-        shaderLibrary.Get("basic")->setPointLight("pLight", pLight);
-    }
-    else
-        shaderLibrary.Get("basic")->setSpotLight("sLight", sLight);
+        for (int i = 0; i < settings.numOfPointLights; i++)
+        {
+            pointLights[i].ambient = settings.lightAmbient;
+            pointLights[i].diffuse = settings.lightDiffuse;
+            pointLights[i].specular = settings.lightSpecular;
+            pointLights[i].position = pLPos[i];
 
+            shaderLibrary.Get("basic")->setPointLight("pointLights[" + std::to_string(i) + "]", pointLights[i]);
+        }
+    }
+    if (settings.spotLightEnabled)
+    {
+        shaderLibrary.Get("basic")->setSpotLight("sLight", sLight);
+    }
     shaderLibrary.Get("basic")->setMaterial("material", material);
     shaderLibrary.Get("basic")->setInt("lightType", settings.lightType);
 
@@ -269,6 +311,10 @@ void Renderer::Render(const Camera& camera)
     // settings
     shaderLibrary.Get("basic")->setBool("isLighting", settings.lightingEnabled);
     shaderLibrary.Get("basic")->setVec3("objectColor", settings.objectColor);
+    shaderLibrary.Get("basic")->setBool("isDirLightEnabled", settings.dirLightEnabled);
+    shaderLibrary.Get("basic")->setBool("isPointLightEnabled", settings.pointLightEnabled);
+    shaderLibrary.Get("basic")->setBool("isSpotLightEnabled", settings.spotLightEnabled);
+    shaderLibrary.Get("basic")->setInt("numPointLights", settings.numOfPointLights);
 
     // texture
     //texture.Activate(0);
@@ -306,18 +352,38 @@ void Renderer::Render(const Camera& camera)
     shaderLibrary.Get("light")->Bind();
 
     // light model view proj
-    Mat4 lightModel = Mat4() * Mat4::Translation(lightPos) * Mat4::Scale(Vec3(0.2f, 0.2f, 0.2f));
-
+    
+    Mat4 lightModel = Mat4();// *Mat4::Translation(lightPos)* Mat4::Scale(Vec3(0.2f, 0.2f, 0.2f));
+    /*
     shaderLibrary.Get("light")->setMat4("view", view);
     shaderLibrary.Get("light")->setMat4("projection", proj);
     shaderLibrary.Get("light")->setMat4("model", lightModel);
-    
+    */
 
     
 
  
-    if (settings.lightType == 1 || settings.lightType == 2)
+    if (settings.pointLightEnabled)
     {
+
+        for (int i = 0; i < settings.numOfPointLights; i++)
+        {
+            lightModel = Mat4() * Mat4::Translation(pLPos[i]) * Mat4::Scale(Vec3(0.2f, 0.2f, 0.2f));
+
+            shaderLibrary.Get("light")->setMat4("view", view);
+            shaderLibrary.Get("light")->setMat4("projection", proj);
+            shaderLibrary.Get("light")->setMat4("model", lightModel);
+            light.Bind();
+            glDrawElements(GL_TRIANGLES, light.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
+        }
+    }
+    if (settings.spotLightEnabled)
+    {
+        lightModel = Mat4() * Mat4::Translation(settings.sLightPos) * Mat4::Scale(Vec3(0.2f, 0.2f, 0.2f));
+
+        shaderLibrary.Get("light")->setMat4("view", view);
+        shaderLibrary.Get("light")->setMat4("projection", proj);
+        shaderLibrary.Get("light")->setMat4("model", lightModel);
         light.Bind();
         glDrawElements(GL_TRIANGLES, light.GetIndexCount(), GL_UNSIGNED_INT, nullptr);
     }

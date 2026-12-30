@@ -14,6 +14,8 @@
 #include "DirectionalLight.h"
 #include "SpotLight.h"
 
+#include <array>
+
 class Renderer
 {
 private:
@@ -28,7 +30,11 @@ private:
 	Mesh light;
 	RendererSettings settings;
 	Material material;
+	std::array<PointLight, 4> pointLights;
 	PointLight pLight;
+	PointLight pLight2;
+	PointLight pLight3;
+	PointLight pLight4;
 	DirectionalLight dLight;
 	SpotLight sLight;
     unsigned int VAO, EBO;

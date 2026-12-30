@@ -11,9 +11,9 @@ Use mouse input for camera rotaions
 Camera::Camera(float fov, float aspectRatio, float nearPlane, float farPlane) 
 	: fov(fov), aspectRatio(aspectRatio), nearPlane(nearPlane), farPlane(farPlane)
 {
-	position = Vec3(0.0f, 0.0f, -3.0f); // default start
-	front = Vec3(0.0f, 0.0f, 1.0f);
-	right = Vec3(1.0f, 0.0f, 0.0f);
+	position = Vec3(-3.0f, 0.0f, 0.0f); // default start
+	front = Vec3(1.0f, 0.0f, 0.0f);
+	right = Vec3(0.0f, 0.0f, 1.0f);
 	up = Vec3(0.0f, 1.0f, 0.0f);
 	yaw = 3.14159f / 2.0f;
 }

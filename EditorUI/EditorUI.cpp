@@ -7,6 +7,8 @@
 #include "../external/IMGUI/backends/imgui_impl_glfw.h"
 #include "../external/IMGUI/backends/imgui_impl_opengl3.h"
 
+#include <string>
+
 
 void EditorUI::Initialize(GLFWwindow* window)
 {
@@ -28,6 +30,12 @@ void EditorUI::Render(RendererSettings& settings)
     ImGui::Text("Performance data:");
     ImGui::Text("60.0");
 
+    ImGui::Separator();
+
+    ImGui::Text("Camera Pos: "); ImGui::SameLine();
+    ImGui::Text("%.2f, %.2f, %.2f", settings.cameraPos.x, settings.cameraPos.y, settings.cameraPos.z);
+
+
     ImGui::Text("Rendering settings");
     ImGui::Checkbox("Wireframe", &settings.wireframe);
     ImGui::Checkbox("Override Material", &settings.overrideMaterial);
@@ -41,26 +49,46 @@ void EditorUI::Render(RendererSettings& settings)
     ImGui::Separator();
 
     // LIGHTING
+
+    Vec3* positions[4] = {
+        &settings.lightPos,
+        &settings.lightPos2,
+        &settings.lightPos3,
+        &settings.lightPos4
+    };
+
     ImGui::Text("Lighting settings");
     ImGui::Checkbox("Light motion", &settings.lightMotion);
 
     ImGui::Text("Light type");
-    ImGui::RadioButton("Directional", &settings.lightType, 0); ImGui::SameLine();
-    ImGui::RadioButton("Point", &settings.lightType, 1); ImGui::SameLine();
-    ImGui::RadioButton("Spot", &settings.lightType, 2);
+    ImGui::Checkbox("Point Lights", &settings.pointLightEnabled);
+    ImGui::Checkbox("Direction Lights", &settings.dirLightEnabled);
+    ImGui::Checkbox("Spot Lights", &settings.spotLightEnabled);
+    ImGui::DragInt("Number of Point Lights", &settings.numOfPointLights, 1, 0, 4);
+    //ImGui::RadioButton("Directional", &settings.lightType, 0); ImGui::SameLine();
+    //ImGui::RadioButton("Point", &settings.lightType, 1); ImGui::SameLine();
+    //ImGui::RadioButton("Spot", &settings.lightType, 2);
 
-    if (settings.lightType == 0)
+    if (settings.dirLightEnabled)
     {
-        ImGui::DragFloat3("Light Dir", &settings.dLightDir.x, 0.01f, -10.0f, 10.0f, "%.3f");
+        ImGui::DragFloat3("dLight Dir", &settings.dLightDir.x, 0.01f, -10.0f, 10.0f, "%.3f");
     }
-    else if (settings.lightType == 1)
+    if (settings.pointLightEnabled)
     {
-        ImGui::DragFloat3("Light Position", &settings.lightPos.x, 0.01f, -20.0f, 20.0f);
+        for (int i = 0; i < settings.numOfPointLights; i++)
+        {
+            std::string label = "pLight Position " + std::to_string(i + 1);
+            ImGui::DragFloat3(label.c_str(), &positions[i]->x, 0.01f, -20.0f, 20.0f);
+        }
+        //ImGui::DragFloat3("pLight Position", &settings.lightPos.x, 0.01f, -20.0f, 20.0f);
+        //ImGui::DragFloat3("pLight Position 2", &settings.lightPos2.x, 0.01f, -20.0f, 20.0f);
+        //ImGui::DragFloat3("pLight Position 3", &settings.lightPos3.x, 0.01f, -20.0f, 20.0f);
+        //ImGui::DragFloat3("pLight Position 4", &settings.lightPos4.x, 0.01f, -20.0f, 20.0f);
     }
-    else
+    if(settings.spotLightEnabled)
     {
-        ImGui::DragFloat3("Light Position", &settings.lightPos.x, 0.01f, -20.0f, 20.0f);
-        ImGui::DragFloat3("Light Dir", &settings.dLightDir.x, 0.01f, -10.0f, 10.0f, "%.3f");
+        ImGui::DragFloat3("Spot Light Position", &settings.sLightPos.x, 0.01f, -20.0f, 20.0f);
+        ImGui::DragFloat3("Spot Light Dir", &settings.sLightDir.x, 0.01f, -10.0f, 10.0f, "%.3f");
         ImGui::DragFloat("Cutoff", &settings.sLightCutOff, 0.01f, 1.0f, 90.f);
         ImGui::DragFloat("Cutoff outer", &settings.sLightCutOffOuter, 0.01f, 1.0f, 90.f);
     }
